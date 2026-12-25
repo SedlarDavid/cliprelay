@@ -1,8 +1,9 @@
 import './styles.css';
 import { CODE_LENGTH, isCode, normalizeCode } from './code.ts';
 import { byteLength } from './crypto.ts';
+import { MAX_BYTES } from './direct.ts';
 import { renderQr } from './qr.ts';
-import { hostRoom, JoinError, joinRoom, MAX_BYTES, type Link, type Room, type RoomEvents } from './room.ts';
+import { abandon, hostRoom, JoinError, joinRoom, type Link, type Room, type RoomEvents } from './room.ts';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -10,6 +11,7 @@ const homeView = element('home');
 const relayView = element('relay');
 const ownCode = element('own-code');
 const ownNote = element('own-note');
+const newCodeButton = element<HTMLButtonElement>('new-code');
 const qr = element('qr');
 const peerCode = element<HTMLInputElement>('peer-code');
 const joinNote = element('join-note');
@@ -22,7 +24,9 @@ const relayButton = element<HTMLButtonElement>('use-relay');
 const checkOutput = element('check');
 
 const JOIN_HINT = joinNote.textContent ?? '';
+const OWN_HINT = ownNote.textContent ?? '';
 const ANSWER_TIMEOUT = 10_000;
+const CODE_LIFETIME = 10 * 60_000;
 
 const JOIN_PROBLEMS = {
   missing: (code: string) => `No device is showing ${code}. Check the letters.`,
@@ -42,6 +46,7 @@ const LINK_STATUS: Record<Link, string> = {
 
 let hosted: Room | undefined;
 let active: Room | undefined;
+let joining = false;
 let received = '';
 let link: Link = 'connecting';
 let selfOnline = true;
@@ -108,10 +113,9 @@ async function showOwnCode(): Promise<void> {
   const slow = setTimeout(() => {
     ownNote.textContent = 'No connection yet. Check the network, or whether it blocks WebSockets.';
   }, 6000);
-  const hint = ownNote.textContent;
   hosted = await hostRoom(events);
   clearTimeout(slow);
-  ownNote.textContent = hint;
+  ownNote.textContent = OWN_HINT;
   if (active) {
     void hosted.leave();
     return;
@@ -122,6 +126,28 @@ async function showOwnCode(): Promise<void> {
     renderQr(qr, `${location.origin}/#${hosted.code}`);
     qr.hidden = false;
   }
+  setTimeout(expire, CODE_LIFETIME);
+}
+
+function expire(): void {
+  if (active || !hosted) return;
+  if (joining) {
+    setTimeout(expire, ANSWER_TIMEOUT);
+    return;
+  }
+  void abandon(hosted);
+  hosted = undefined;
+  ownCode.textContent = '';
+  qr.hidden = true;
+  ownNote.textContent = 'The code expired because nobody used it.';
+  newCodeButton.hidden = false;
+}
+
+function startHosting(): void {
+  newCodeButton.hidden = true;
+  showOwnCode().catch(() => {
+    ownNote.textContent = 'Could not get a code. Reload the page to try again.';
+  });
 }
 
 async function join(code: string): Promise<void> {
@@ -129,6 +155,7 @@ async function join(code: string): Promise<void> {
     joinNote.textContent = 'That is the code of this device. Type the one from the other device.';
     return;
   }
+  joining = true;
   peerCode.readOnly = true;
   joinNote.textContent = 'Connecting';
   try {
@@ -145,6 +172,8 @@ async function join(code: string): Promise<void> {
         : 'Could not connect. Check the network and type the code again.';
     peerCode.readOnly = false;
     peerCode.select();
+  } finally {
+    joining = false;
   }
 }
 
@@ -187,9 +216,8 @@ relayButton.addEventListener('click', () => active?.useRelay());
 // A reload also drops the keys and both texts.
 element('disconnect').addEventListener('click', () => location.reload());
 
-showOwnCode().catch(() => {
-  ownNote.textContent = 'Could not get a code. Reload the page to try again.';
-});
+newCodeButton.addEventListener('click', startHosting);
+startHosting();
 
 // A scanned QR code brings the other device's code along. It works once, so a reload must not try it again.
 const scanned = normalizeCode(location.hash.slice(1));

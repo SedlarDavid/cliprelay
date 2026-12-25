@@ -301,7 +301,7 @@ test('a device that never answers is reported', async () => {
   await page.goto(origin);
   await page.waitForFunction(() => document.getElementById('own-code')?.textContent?.length === 4);
   const slot = 'http://127.0.0.1:9000/rooms/BCDF/host.json?ns=demo-cliprelay-default-rtdb';
-  await fetch(slot, { method: 'PUT', body: JSON.stringify({ commit: 'a'.repeat(44) }) });
+  await fetch(slot, { method: 'PUT', body: JSON.stringify({ commit: 'a'.repeat(44), at: { '.sv': 'timestamp' } }) });
   try {
     await page.locator('#peer-code').pressSequentially('BCDF');
     await includes(page, '#join-note', 'Connecting');
@@ -311,6 +311,45 @@ test('a device that never answers is reported', async () => {
   } finally {
     await fetch(slot, { method: 'DELETE' });
   }
+});
+
+test('an unused code expires, frees its connection, and can be replaced', async () => {
+  const context = await browser.newContext();
+  contexts.push(context);
+  const mac = await context.newPage();
+  const sockets: { isClosed(): boolean }[] = [];
+  mac.on('websocket', (socket) => sockets.push(socket));
+  await mac.clock.install();
+  await mac.goto(origin);
+  await mac.waitForFunction(() => document.getElementById('own-code')?.textContent?.length === 4);
+  const first = await codeOf(mac);
+  await mac.clock.runFor(10 * 60_000 + 1000);
+  await includes(mac, '#own-note', 'expired');
+  await assertNothingStored();
+  await mac.waitForTimeout(200);
+  assert.ok(sockets.every((socket) => socket.isClosed()));
+  if (shots) await mac.screenshot({ path: `${shots}/14-expired.png` });
+
+  await mac.click('#new-code');
+  await mac.waitForFunction(() => document.getElementById('own-code')?.textContent?.length === 4);
+  assert.notEqual(await codeOf(mac), first);
+  const windows = await computer();
+  await connectDirectly(mac, windows);
+});
+
+test('a device that announces more text than allowed is cut off', async () => {
+  const mac = await computer();
+  const other = await computer({}, () => {
+    const send = RTCDataChannel.prototype.send;
+    RTCDataChannel.prototype.send = function (data: never) {
+      send.call(this, (typeof data === 'string' ? '99999999999' : data) as never);
+    };
+  });
+  await connectDirectly(mac, other);
+  await other.locator('#outgoing').fill('x');
+  await includes(mac, '#status', 'The other device is gone');
+  assert.equal(await mac.textContent('#incoming'), '');
+  assert.deepEqual(problems, []);
 });
 
 test('the landing text is there for visitors and search engines, and gone once paired', async () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
-const slot = (letter: string, extra: object = {}) => ({ commit: letter.repeat(44), ...extra });
+const slot = (letter: string, extra: object = {}) => ({ commit: letter.repeat(44), at: { '.sv': 'timestamp' }, ...extra });
 const sealed = { iv: 'i'.repeat(16), ct: 'c' };
 
 async function request(method: string, path: string, body?: unknown, headers: Record<string, string> = {}) {
@@ -29,9 +29,21 @@ test('a slot belongs to whoever took it first, until it is emptied', async () =>
   assert.equal(await request('PUT', 'rooms/BBBB/host', slot('b')), true);
 });
 
+test('an abandoned slot can be taken over after an hour', async () => {
+  const owner = { Authorization: 'Bearer owner' };
+  const left = (minutes: number) => slot('a', { at: Date.now() - minutes * 60_000 });
+  await request('PUT', 'rooms/BBBC/host', left(50), owner);
+  assert.equal(await request('PUT', 'rooms/BBBC/host', slot('b')), false);
+  await request('PUT', 'rooms/BBBC/host', left(70), owner);
+  assert.equal(await request('PUT', 'rooms/BBBC/host', slot('b')), true);
+  await request('DELETE', 'rooms/BBBC', undefined, owner);
+});
+
 test('malformed and oversized slots are rejected', async () => {
   const bad = [
-    { commit: 'short' },
+    slot('a', { commit: 'short' }),
+    slot('a', { at: Date.now() + 3_600_000 }),
+    { commit: 'a'.repeat(44) },
     slot('a', { pub: 'short' }),
     sealed,
     slot('a', { iv: sealed.iv }),
