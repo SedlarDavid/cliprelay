@@ -15,6 +15,28 @@ message that you want to search for somewhere else.
 
 Text is limited to 256 KB. Closing or reloading either page ends the pairing. Pair again with a new code.
 
+## Why Firebase
+
+Two browsers cannot find each other on their own: a web page may not search the local network or accept incoming
+connections. WebRTC connects them directly, but leaves the first exchange of keys and addresses to the app. Cliprelay
+uses Firebase, a Google service, for that exchange, so it needs no server code.
+
+| Part | What it does | What it gets |
+|---|---|---|
+| Realtime Database | introduces the two devices | a public key and encrypted connection details from each, filed under the four letters and erased once they are connected; encrypted text only if someone presses the relay button |
+| Hosting | delivers the page | ordinary web requests |
+
+Sign-in, analytics, Firestore and Cloud Functions are not used. A public Google STUN server, which is not part of
+Firebase, tells each device its own internet address.
+
+**Why this and not a small server?** The database already does what one would have to: it tells the other device about a
+change at once, empties a slot when its page disconnects, and enforces [rules](database.rules.json) about who may write
+what. It is free at this size, and there is nothing to keep running or patched.
+
+**Could it work without it?** Only if people carried the connection details across by hand, in both directions, which is
+the problem Cliprelay is meant to solve. Something has to introduce the devices, but it does not have to be Firebase: only
+`src/room.ts` talks to it.
+
 ## Security
 
 - **Direct:** text goes straight between the two devices over WebRTC, encrypted. The database only introduces them:

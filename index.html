@@ -103,13 +103,31 @@
           <div>
             <p>
               Only your two devices, as long as both show the same six digits after connecting. Text goes straight from one
-              to the other, encrypted. Our server introduces them and then drops out, so it never gets your text.
+              to the other, encrypted. An online database introduces them and is then left out, so it never gets your text.
             </p>
             <p>
               Some networks block direct connections. Then you can choose to use a relay, which passes on encrypted text it
               cannot read and deletes it when you close the page.
             </p>
             <p>There are no cookies and no tracking. For passwords, a password manager is still the better place.</p>
+          </div>
+        </section>
+        <section class="row">
+          <h2>Why does it use Firebase?</h2>
+          <div>
+            <p>
+              Two browsers cannot find each other on their own, because a web page is not allowed to search your network.
+              They need one shared place to leave each other a short note. Here that is a database at Firebase, a Google
+              service.
+            </p>
+            <p>
+              The note holds a public key and encrypted connection details, filed under your four letters. Once the devices
+              are connected directly, both erase their notes and leave the database.
+            </p>
+            <p>
+              Google can see the internet addresses of both devices, but not what you send. Firebase also delivers this
+              page. It costs nothing at this size, which keeps Cliprelay free.
+            </p>
           </div>
         </section>
         <section class="row">
