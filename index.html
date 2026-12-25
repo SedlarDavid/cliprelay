@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Cliprelay: send text between two devices in the browser</title>
+    <meta name="description" content="Paste text on one device, copy it on the other. Straight between Windows, Mac and phone, encrypted, with nothing to install and no sign-in." />
+    <link rel="canonical" href="https://cliprelay.sedlardavid.cz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cliprelay" />
+    <meta property="og:title" content="Cliprelay: send text between two devices in the browser" />
+    <meta property="og:description" content="Paste text on one device, copy it on the other. Straight between Windows, Mac and phone, encrypted, with nothing to install and no sign-in." />
+    <meta property="og:url" content="https://cliprelay.sedlardavid.cz/" />
+    <meta property="og:image" content="https://cliprelay.sedlardavid.cz/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Cliprelay",
+        "url": "https://cliprelay.sedlardavid.cz/",
+        "description": "Paste text on one device, copy it on the other. Straight between Windows, Mac and phone, encrypted, with nothing to install and no sign-in.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="home">
+      <header class="bar">
+        <p class="name">Cliprelay</p>
+        <h1>Send text between two devices, live in the browser</h1>
+        <a href="https://ko-fi.com/sedlardavid" target="_blank" rel="noopener">Buy me a coffee</a>
+      </header>
+
+      <main id="pair" class="split">
+        <section class="half here">
+          <h2>This device</h2>
+          <p id="own-code" class="letters" aria-live="polite"></p>
+          <p id="own-note" class="note">Open this page on the other device and type these letters there.</p>
+          <figure id="qr" hidden>
+            <svg role="img" aria-label="QR code that opens this page and connects"><path /></svg>
+            <figcaption class="note">Or scan this with a phone.</figcaption>
+          </figure>
+        </section>
+        <section class="half there">
+          <h2><label for="peer-code">Or type the other device's letters</label></h2>
+          <input
+            id="peer-code"
+            class="letters"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            autocorrect="off"
+            spellcheck="false"
+            aria-describedby="join-note"
+            autofocus
+          />
+          <p id="join-note" class="note" role="status">Connects after the fourth letter.</p>
+        </section>
+      </main>
+
+      <article id="about">
+        <section class="row">
+          <h2>For the moment when the text is on the wrong computer</h2>
+          <div>
+            <p>
+              You are fixing something on a Windows PC and the command you need is on your Mac. Or the error message is
+              there and you want to search for it here.
+            </p>
+            <p>
+              Open Cliprelay on both and the text goes across as you type or paste it. There is nothing to install and no
+              account to sign in to on someone else's computer.
+            </p>
+          </div>
+        </section>
+        <section class="row">
+          <h2>How it works</h2>
+          <ol>
+            <li>Open this page on both devices.</li>
+            <li>Type the four letters from one into the other, or scan the QR code with a phone.</li>
+            <li>Type or paste on either side, and press Copy on the other.</li>
+          </ol>
+        </section>
+        <section class="row">
+          <h2>Which devices can I use?</h2>
+          <div>
+            <p>
+              Any two with a current browser, such as a Windows PC and a Mac, or a computer and a phone. They do not have to
+              be on the same network.
+            </p>
+          </div>
+        </section>
+        <section class="row">
+          <h2>Who can read my text?</h2>
+          <div>
+            <p>
+              Only your two devices, as long as both show the same six digits after connecting. Text goes straight from one
+              to the other, encrypted. Our server introduces them and then drops out, so it never gets your text.
+            </p>
+            <p>
+              Some networks block direct connections. Then you can choose to use a relay, which passes on encrypted text it
+              cannot read and deletes it when you close the page.
+            </p>
+            <p>There are no cookies and no tracking. For passwords, a password manager is still the better place.</p>
+          </div>
+        </section>
+        <section class="row">
+          <h2>What it cannot do</h2>
+          <div>
+            <p>
+              It does not sync your clipboard by itself, because browsers do not let a page watch it. You paste on one side
+              and press Copy on the other.
+            </p>
+            <p>
+              It sends text only, up to 256 KB at a time. For files, try
+              <a href="https://localsend.org/" target="_blank" rel="noopener">LocalSend</a>.
+            </p>
+          </div>
+        </section>
+        <section class="row">
+          <h2>Cliprelay is free and open source</h2>
+          <div>
+            <p>
+              You can read the code or run your own copy from
+              <a href="https://github.com/SedlarDavid/cliprelay" target="_blank" rel="noopener">GitHub</a>. If Cliprelay
+              helped you, a coffee keeps it running.
+            </p>
+            <p><a class="button" href="https://ko-fi.com/sedlardavid" target="_blank" rel="noopener">Buy me a coffee</a></p>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <main id="relay" class="split" hidden>
+      <section class="half here">
+        <header>
+          <h1><label for="outgoing">Type or paste to send</label></h1>
+          <button id="clear" type="button" disabled>Clear</button>
+        </header>
+        <textarea id="outgoing" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      </section>
+      <section class="half there">
+        <header>
+          <h2 id="incoming-title">From the other device</h2>
+          <button id="copy" type="button" class="primary" disabled>Copy</button>
+        </header>
+        <pre id="incoming" tabindex="0" role="region" aria-labelledby="incoming-title"></pre>
+      </section>
+      <footer>
+        <p id="status" role="status"></p>
+        <button id="use-relay" type="button" class="primary" hidden>Use the relay</button>
+        <p id="check-line">Safe if both devices show <strong id="check"></strong></p>
+        <button id="disconnect" type="button">Disconnect</button>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

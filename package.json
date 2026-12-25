@@ -1,0 +1,37 @@
+{
+  "name": "cliprelay",
+  "version": "1.0.0",
+  "description": "Send text between two devices, live in the browser. Direct, encrypted, no install and no sign-in.",
+  "license": "MIT",
+  "homepage": "https://cliprelay.sedlardavid.cz/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SedlarDavid/cliprelay.git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "npm run with-emulator -- vite",
+    "build": "vite build",
+    "share": "vite build --mode emulator && npm run with-emulator -- 'vite preview --host 127.0.0.1 --port 4173 --strictPort'",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:e2e": "vite build --mode emulator && npm run with-emulator -- 'node --test \"test/**/*.test.ts\"'",
+    "verify": "npm run typecheck && npm test && npm run test:e2e",
+    "deploy:live": "npm run build && env -u NODE_TLS_REJECT_UNAUTHORIZED firebase deploy --only database,hosting --project cliprelay-app",
+    "with-emulator": "firebase emulators:exec --only database --project demo-cliprelay"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "qr": "^0.7.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

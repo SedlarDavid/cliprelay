@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[BCDFGHJKMNPQRSTVWX]{4}$/)",
+        "$role": {
+          ".write": "$code.matches(/^[BCDFGHJKMNPQRSTVWX]{4}$/) && ($role === 'host' || $role === 'guest') && (!data.exists() || !newData.exists() || newData.child('commit').val() === data.child('commit').val())",
+          ".validate": "newData.hasChild('commit') && newData.hasChild('iv') === newData.hasChild('ct')",
+          "commit": {
+            ".validate": "newData.isString() && newData.val().length === 44"
+          },
+          "pub": {
+            ".validate": "newData.isString() && newData.val().length === 88"
+          },
+          "iv": {
+            ".validate": "newData.isString() && newData.val().length === 16"
+          },
+          "ct": {
+            ".validate": "newData.isString() && newData.val().length <= 350000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

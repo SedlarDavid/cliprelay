@@ -1,0 +1,348 @@
+/* The page is two halves, one per device. Tinted always means "came from the other one". */
+:root {
+  --here: #ffffff;
+  --there: #dcefe4;
+  --ink: #12291e;
+  --muted: #4a6356;
+  --cable: #17683f;
+  --on-cable: #ffffff;
+  --alert: #a8420a;
+  --edge: #9dbcab;
+  --ui: 'Avenir Next', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'SF Mono', Menlo, 'Cascadia Mono', Consolas, monospace;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --here: #18231d;
+    --there: #234232;
+    --ink: #e6f2eb;
+    --muted: #a6c0b2;
+    --cable: #7fdcaa;
+    --on-cable: #0f2b1d;
+    --alert: #ffb27a;
+    --edge: #567a67;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  background: var(--here);
+  color: var(--ink);
+  font: 1rem/1.5 var(--ui);
+}
+
+.split {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr));
+  height: 100dvh;
+}
+
+.half {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem);
+}
+
+.here {
+  background: var(--here);
+}
+
+.there {
+  background: var(--there);
+}
+
+h1,
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Pairing: letters sized to be read from the next desk. */
+#pair {
+  height: auto;
+  /* Leaves the first question in sight, so it is clear that the page goes on. */
+  min-height: calc(100dvh - 9rem);
+}
+
+#pair .half {
+  gap: 1rem;
+  padding-top: 8vh;
+}
+
+a {
+  color: var(--cable);
+  text-underline-offset: 0.2em;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding: 0.875rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--edge);
+}
+
+.bar .name {
+  color: var(--cable);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.bar h1 {
+  font-size: 1rem;
+}
+
+.bar a {
+  margin-left: auto;
+}
+
+/* The two halves carry on down the page: a question on one side, its answer on the other. */
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.row > * {
+  padding: 2.5rem clamp(1rem, 3vw, 2.5rem);
+}
+
+.row > h2 {
+  max-width: 20ch;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.row > :not(h2) {
+  background: var(--there);
+}
+
+.row p,
+.row li {
+  max-width: 62ch;
+}
+
+.row p + p,
+.row li + li {
+  margin-top: 0.75rem;
+}
+
+.row li {
+  margin-left: 1.25em;
+}
+
+/* Always dark on white: many scanners cannot read an inverted code. */
+#qr {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+#qr svg {
+  flex: none;
+  width: 9.5rem;
+  height: 9.5rem;
+  border-radius: 0.375rem;
+  background: #ffffff;
+  fill: #17683f;
+  shape-rendering: crispEdges;
+}
+
+#qr .note {
+  min-height: 0;
+}
+
+.letters {
+  width: 100%;
+  flex: none;
+  height: 1.25em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--cable);
+  font: 700 clamp(3.5rem, 13vw, 13rem) / 1.25 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+input.letters {
+  border-bottom: 0.25rem solid var(--edge);
+  color: var(--ink);
+}
+
+input.letters:focus {
+  border-color: var(--cable);
+  outline: none;
+}
+
+.note {
+  max-width: 34ch;
+  min-height: 3em;
+  color: var(--muted);
+}
+
+/* Relay */
+#relay header,
+#relay footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+#relay header {
+  min-height: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+#outgoing,
+#incoming {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 0.9375rem/1.6 var(--mono);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  resize: none;
+  white-space: pre-wrap;
+}
+
+#outgoing:focus {
+  outline: none;
+}
+
+#relay footer {
+  grid-column: 1 / -1;
+  padding: 0.75rem clamp(1rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--edge);
+}
+
+#status {
+  color: var(--cable);
+}
+
+#status.problem {
+  color: var(--alert);
+  font-weight: 600;
+}
+
+#check-line {
+  flex: none;
+  margin-left: auto;
+}
+
+#check {
+  margin-left: 0.25rem;
+  font: 700 1.25rem/1 var(--mono);
+  white-space: nowrap;
+}
+
+button,
+.button {
+  display: inline-block;
+  flex: none;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: 600 0.9375rem/1.5 var(--ui);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.primary,
+.button {
+  border-color: var(--cable);
+  background: var(--cable);
+  color: var(--on-cable);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible,
+#incoming:focus-visible {
+  outline: 3px solid var(--cable);
+  outline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+  .split {
+    grid-template: repeat(2, minmax(0, 1fr)) auto / minmax(0, 1fr);
+  }
+
+  #pair {
+    min-height: 0;
+  }
+
+  #pair .half {
+    padding-top: 1.5rem;
+  }
+
+  .bar a {
+    margin-left: 0;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row > h2 {
+    padding-bottom: 1.25rem;
+  }
+
+  .row > :not(h2) {
+    padding-block: 1.25rem 2rem;
+  }
+
+  .letters {
+    font-size: clamp(3.5rem, 24vw, 8rem);
+  }
+
+  /* A phone cannot scan its own screen. */
+  #qr {
+    display: none;
+  }
+
+  #relay footer {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  #check-line {
+    margin-left: 0;
+  }
+
+  #status {
+    width: 100%;
+  }
+}
+
+/* Below 16px, iOS zooms the page when the box gets focus. */
+@media (pointer: coarse) {
+  #outgoing,
+  #incoming {
+    font-size: 1rem;
+  }
+}
