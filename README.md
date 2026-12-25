@@ -27,6 +27,7 @@ Text is limited to 256 KB. Closing or reloading either page ends the pairing. Pa
   key before it sees the other one, so an attacker gets a single 1 in 1,000,000 guess per attempt.
 - A room takes two devices. Text boxes appear only after pairing, and the server empties a slot when its page
   disconnects.
+- An unused code expires after ten minutes. A slot that was left behind can be taken over after an hour.
 
 Not covered:
 
@@ -36,8 +37,10 @@ Not covered:
 - The database and a Google STUN server see both IP addresses, and the two devices see each other's. With the relay, the
   database also sees when text changes and roughly how long it is.
 - Anyone who knows a code can disturb that pair while it connects or uses the relay, but not read its text.
+- There is no sign-in, so someone could use up the free plan's limits and make the site stop working for a while. They
+  would not get at any text that way.
 
-Not independently reviewed. Keep passwords in a password manager.
+Not independently reviewed. Keep passwords in a password manager. To report a problem, see [SECURITY.md](SECURITY.md).
 
 ## Development
 
@@ -64,7 +67,7 @@ HTTPS or on localhost.
 4. Run `npm run build`, then `firebase deploy --only database,hosting`.
 
 There is no sign-in, so use a project without billing. The free Spark plan allows 100 open database connections: a
-waiting page uses one, a pair connected directly uses none.
+waiting page uses one for up to ten minutes, a pair connected directly uses none.
 
 ## Support
 

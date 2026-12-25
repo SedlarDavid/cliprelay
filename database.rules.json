@@ -6,10 +6,13 @@
       "$code": {
         ".read": "$code.matches(/^[BCDFGHJKMNPQRSTVWX]{4}$/)",
         "$role": {
-          ".write": "$code.matches(/^[BCDFGHJKMNPQRSTVWX]{4}$/) && ($role === 'host' || $role === 'guest') && (!data.exists() || !newData.exists() || newData.child('commit').val() === data.child('commit').val())",
-          ".validate": "newData.hasChild('commit') && newData.hasChild('iv') === newData.hasChild('ct')",
+          ".write": "$code.matches(/^[BCDFGHJKMNPQRSTVWX]{4}$/) && ($role === 'host' || $role === 'guest') && (!data.exists() || !newData.exists() || newData.child('commit').val() === data.child('commit').val() || data.child('at').val() < now - 3600000)",
+          ".validate": "newData.hasChildren(['commit', 'at']) && newData.hasChild('iv') === newData.hasChild('ct')",
           "commit": {
             ".validate": "newData.isString() && newData.val().length === 44"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
           },
           "pub": {
             ".validate": "newData.isString() && newData.val().length === 88"

@@ -80,6 +80,10 @@ h2 {
   padding-top: 8vh;
 }
 
+#new-code {
+  align-self: flex-start;
+}
+
 a {
   color: var(--cable);
   text-underline-offset: 0.2em;

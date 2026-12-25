@@ -5,18 +5,17 @@ import {
   get,
   getDatabase,
   goOffline,
+  goOnline,
   onDisconnect,
   onValue,
   ref,
   remove,
+  serverTimestamp,
   set,
 } from 'firebase/database';
 import { generateCode } from './code.ts';
 import { agreeKey, checkNumber, commitTo, createIdentity, open, seal, type Sealed } from './crypto.ts';
 import { createDirect, type Direct } from './direct.ts';
-
-/** Sealed and base64-encoded, this stays under the `ct` limit in database.rules.json. */
-export const MAX_BYTES = 256 * 1024;
 
 const LARGE_TEXT = 20_000;
 const DIRECT_TIMEOUT = 12_000;
@@ -26,7 +25,8 @@ const DETAILS = 'D';
 const TEXT = 'T';
 
 type Role = 'host' | 'guest';
-type Slot = { commit: string; pub?: string } & Partial<Sealed>;
+/** `at` lets others take over a slot that was abandoned without being emptied. */
+type Slot = { commit: string; at: object; pub?: string } & Partial<Sealed>;
 
 /** `blocked` waits for the user: text goes through the relay only once one of them asks for it. */
 export type Link = 'connecting' | 'direct' | 'blocked' | 'relay' | 'lost';
@@ -63,7 +63,14 @@ const db = getDatabase(
   }),
 );
 
+/** Gives up a room nobody joined, and the database connection with it: the free plan allows 100 at a time. */
+export async function abandon(room: Room): Promise<void> {
+  await room.leave();
+  goOffline(db);
+}
+
 export async function hostRoom(events: RoomEvents): Promise<Room> {
+  goOnline(db);
   for (;;) {
     try {
       return await enter(generateCode(), 'host', events);
@@ -75,6 +82,7 @@ export async function hostRoom(events: RoomEvents): Promise<Room> {
 }
 
 export async function joinRoom(code: string, events: RoomEvents): Promise<Room> {
+  goOnline(db);
   const host = (await get(ref(db, `rooms/${code}/host`))).val() as Slot | null;
   if (!host) throw new JoinError('missing');
   // A host shows its public key only once it has a guest.
@@ -116,6 +124,7 @@ async function enter(code: string, role: Role, events: RoomEvents, hostCommit?: 
       const content = link === 'relay' ? TEXT + text : details && DETAILS + details;
       const slot: Slot = {
         commit: identity.commit,
+        at: serverTimestamp(),
         ...(reveal && { pub: identity.pub }),
         ...(key && content && (await seal(key, role, content))),
       };

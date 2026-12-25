@@ -25,12 +25,17 @@ Live: https://cliprelay.sedlardavid.cz (Firebase project `cliprelay-app`, Spark 
 ## Commands
 
 `npm run verify` is the gate. `npm run dev` starts the app with the emulator. `npm run deploy:live` publishes to production;
-there is no staging.
+there is no staging. It does not run the tests, so run `npm run verify` first.
+
+CI (`.github/workflows/ci.yml`) runs the same checks and must pass before `main` accepts a commit. Actions are pinned to
+commit hashes. CI holds no secrets and never deploys.
 
 ## Gotchas
 
 - The public address is in `index.html`, `public/robots.txt` and `public/sitemap.xml`; change all three together.
 - What the landing text says about privacy and limits must match `README.md` and the code.
-- The code alphabet is in both `src/code.ts` and `database.rules.json`; the size limit in `src/room.ts` and the rules.
+- The code alphabet is in both `src/code.ts` and `database.rules.json`; the size limit in `src/direct.ts` and the rules.
 - The CSP allows only WebSockets to `europe-west1`. A database in another region needs a new host in `firebase.json`.
+- Every write to a slot must carry `at: serverTimestamp()`, or the rules refuse it. Deploy rules and hosting together.
+- An unused code expires after ten minutes and closes the database connection, because the free plan allows 100.
 - `vite preview` reads its headers from `firebase.json`, so the E2E test runs under the hosted CSP.

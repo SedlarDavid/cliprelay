@@ -1,5 +1,8 @@
 /** Tells a device its public address, for pairs on different networks. Google already runs the database, so no one new learns it. */
 const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }];
+/** Also keeps sealed, base64-encoded text under the `ct` limit in database.rules.json. */
+export const MAX_BYTES = 256 * 1024;
+
 const GATHER_LIMIT = 1500;
 const CHUNK = 16 * 1024;
 const MAX_BUFFERED = 256 * 1024;
@@ -65,12 +68,18 @@ export function createDirect(events: DirectEvents): Direct {
 
   // Each text is its length in bytes, then the bytes in pieces small enough for every browser.
   channel.addEventListener('message', ({ data }: MessageEvent<string | ArrayBuffer>) => {
+    const size = typeof data === 'string' ? Number(data) : filled + data.byteLength;
+    if (!(size >= 0 && size <= (typeof data === 'string' ? MAX_BYTES : incoming.length))) {
+      // This page never sends that, so the other side is not one to keep talking to.
+      end();
+      return;
+    }
     if (typeof data === 'string') {
-      incoming = new Uint8Array(Number(data));
+      incoming = new Uint8Array(size);
       filled = 0;
     } else {
       incoming.set(new Uint8Array(data), filled);
-      filled += data.byteLength;
+      filled = size;
     }
     if (filled === incoming.length) events.text(decoder.decode(incoming));
   });
