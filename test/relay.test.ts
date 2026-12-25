@@ -358,6 +358,7 @@ test('the landing text is there for visitors and search engines, and gone once p
   const html = await response.text();
   const site = html.match(/rel="canonical" href="([^"]+)"/)?.[1] ?? '';
   assert.match(site, /^https:\/\/.+\/$/);
+  assert.match(html, /Firebase, a Google\s+service/, 'names who runs the database');
   assert.match(html, /<meta name="description" content="[^"]{50,160}"/);
   for (const path of ['robots.txt', 'sitemap.xml']) {
     assert.ok((await (await fetch(`http://127.0.0.1:4199/${path}`)).text()).includes(site), `${path} names ${site}`);
